@@ -9,43 +9,37 @@ Started as a copy of [EllingtonHub](https://github.com/jdquaff/EllingtonHub).
 
 ## Status: prototype
 
-The app shell is VernonHub (name, weather for Rockville, Villages mode), but
-the content still comes from EllingtonHub and has to be replaced with Vernon's
-before the demo:
+Content now comes from Vernon's sources (December 2026):
 
-- `scripts/event-sources.mjs` and `scripts/fetch-news.mjs`: Vernon's feeds.
-  The Town and Vernon Public Schools sites run on Apptegy (the `schools-api`
-  loader likely works), Parks & Recreation uses MyRec (vernonct.myrec.com, needs
-  a new loader), Rockville Public Library's feed is still to be found.
-- `src/data/contacts.ts`, `links.ts`, `places.ts`, `explore.ts`: Vernon's
-  contacts, online services, parks and trails, landmarks and history.
-- `public/data/*.json`: regenerate with `npm run fetch:events`.
-- The app icon is still EllingtonHub's barn.
-- GoatCounter: `index.html` points at `vernonhub.goatcounter.com`, which has to
-  be registered before counts work.
-- The deploy workflow's 4-hourly refresh is off, and it publishes only when the
-  repository variable `PAGES_ENABLED` is `true`.
+- **Events** (`scripts/event-sources.mjs`): the Town of Vernon and Vernon
+  Public Schools calendars (Apptegy iCal feeds), Rockville Public Library
+  (LibCal) and Vernon Parks & Recreation (MyRec, read by `scripts/myrec.mjs`,
+  which also writes the Programs tab). Board of Education meetings aren't in a
+  feed: the Board posts them as a list on its calendar page.
+- **Town news** (`scripts/fetch-news.mjs`): the News section of vernon-ct.gov.
+- **Contacts, links, places, Explore** (`src/data/`): the Town's department
+  directory and pages, the schools' websites, OpenStreetMap and Wikipedia.
 
-It's an installable web app (PWA). It has no accounts and no server, runs on any
-static host, and works offline once it has been opened.
+Still to do: a Vernon app icon (it's still EllingtonHub's barn), registering
+`vernonhub.goatcounter.com`, and turning publishing on (set the repository
+variable `PAGES_ENABLED` to `true`) and the 4-hourly refresh in
+`.github/workflows/deploy.yml`.
 
-We count visits anonymously with [GoatCounter](https://www.goatcounter.com/).
-No cookies, no accounts, nothing that identifies you. The script is loaded in
-`index.html`, and `src/lib/analytics.ts` counts each page as it opens, because
-moving between sections doesn't reload the page. Visits from `localhost` aren't
-counted.
+The build sandbox used to write this can't reach the Town's feeds directly;
+GitHub Actions can, so `npm run fetch:events` runs there and the run uploads
+`public/data/` as an artifact.
 
 ## What's in it
 
 | Section | What it does | Where the data comes from |
 |---|---|---|
 | **Home** | Weather (now, +4h, +12h, tomorrow, 5-day), NWS weather alerts, the newest town news post while it's under a week old, today's events, a daily "get outside" spot | National Weather Service API; `public/data/events.json`; `public/data/news.json`; `src/data/places.ts` |
-| **Calendar** | Week and month views; filters for Library, Schools, Meetings, Town, Parks & Rec and Kids & family; event details; "Add to my calendar" (.ics). A **Programs** tab lists Parks & Recreation programs with dates, ages, fees and registration status (open, spots left, full), with filters for kids, adults and open registration | Town & Community Calendar (ellington-ct.gov iCal feed), Hall Memorial Library (LibCal iCal feed), Ellington Recreation Department's ActiveNet catalog, Ellington Public Schools calendars, Board of Education |
-| **Explore** | "Ellington Passport": check in at landmarks using your phone's location to collect stamps. Also a daily figure from local history, a 7-question quiz and badges. Progress is saved on the device | `src/data/explore.ts` |
-| **Town Hall** | Upcoming public meetings (town boards and Board of Education), town office closures, the latest town news, online services (taxes, land records, permits, report a problem or request a service), job openings with the Town and the schools (plus recent town news posts about jobs), boards & commissions, links to the Town's Facebook, Instagram and X accounts | `src/data/links.ts` + Town and school calendars; the Town's "Alerts, News and Events" board (Atom feed) |
+| **Calendar** | Week and month views; filters for Library, Schools, Meetings, Town, Parks & Rec and Kids & family; event details; "Add to my calendar" (.ics). A **Programs** tab lists Parks & Recreation programs with dates, ages, fees and registration status (open, spots left, full), with filters for kids, adults and open registration | Town of Vernon calendar and Vernon Public Schools calendars (Apptegy iCal feeds), Rockville Public Library (LibCal iCal feed), Vernon Parks & Recreation (MyRec) |
+| **Explore** | "Vernon Passport": check in at landmarks using your phone's location to collect stamps. Also a daily figure from local history, a 7-question quiz and badges. Progress is saved on the device | `src/data/explore.ts` |
+| **Town Hall** | Upcoming public meetings (town boards and Board of Education), town office closures, the latest town news, online services (taxes, land records, permits, report a problem or request a service), job openings with the Town and the schools (plus recent town news posts about jobs), boards & commissions, links to the Town's Facebook, Instagram and X accounts | `src/data/links.ts` + Town and school calendars; the News section of vernon-ct.gov (Apptegy JSON) |
 | **Schools** | School events for the next two weeks, every school with call/website buttons, district links | School calendars; `src/data/contacts.ts` |
 | **Contacts** | Emergency, Town Hall, schools and community numbers, with search and one-tap call/email/map/web | `src/data/contacts.ts` |
-| **Outdoors** | Town trails, land trust preserves, state forests and Crystal Lake, with directions and trail maps. **Sort by distance** asks for your location only when tapped and works out distances on the device | `src/data/places.ts` (coordinates from OpenStreetMap) |
+| **Outdoors** | The Hockanum River trail, rail trails, parks and nature spots, with directions. **Sort by distance** asks for your location only when tapped and works out distances on the device | `src/data/places.ts` (coordinates from OpenStreetMap) |
 | **About & settings** | Privacy notes, data sources, and **Villages mode**: pick Rockville, Talcottville or Dobsonville and the app's own wording uses that name instead of Vernon (RockvilleHub, "Today in Rockville", "Rockville Passport", the tab title, and the home-screen name if it's picked before the app is added there). Events, news, contacts, place names and official bodies such as the Town of Vernon keep their real names: the village name only appears where the code asks for it with `usePlace()` or `useBrand()` | `src/lib/brand.ts`, `src/config.ts` (`villages`), `public/manifest-<village>.webmanifest` |
 
 ## Run it locally

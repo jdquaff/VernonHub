@@ -24,6 +24,8 @@ export function whoLabel(ages = '', grades = '') {
   if (g) return { label: `Grades ${g.replace(/\s*-\s*/, '–')}`, youth: true };
   const a = ages.replace(/N\/A/i, '').trim();
   if (!a) return { label: 'All ages', youth: true };
+  const under = a.match(/^(\d+)y(?:\s*\d+m)?\s*and under$/i);
+  if (under) return Number(under[1]) >= 98 ? { label: 'All ages', youth: true } : { label: `Up to age ${under[1]}`, youth: true };
   const range = a.match(/^(\d+)y(?:\s*\d+m)?\s*-\s*(\d+)y/);
   if (range) return { label: `Ages ${range[1]}–${range[2]}`, youth: Number(range[1]) < 18 };
   const plus = a.match(/^(\d+)y(?:\s*\d+m)?\s*(\+|and up|& up|or older)?$/i);

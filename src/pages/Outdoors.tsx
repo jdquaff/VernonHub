@@ -133,7 +133,7 @@ export default function OutdoorsPage() {
       )}
 
       <p className="muted small center pad">
-        Trail details come from the Northern Connecticut Land Trust, exploreCT and OpenStreetMap. Conditions change — check posted rules at the
+        Trail details come from the Town of Vernon and OpenStreetMap. Conditions change — check posted rules at the
         trailhead. Your location is only used on this device to sort the list.
       </p>
     </div>

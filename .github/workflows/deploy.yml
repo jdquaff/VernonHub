@@ -40,9 +40,6 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
           # Absolute address for link previews (og:image, og:url).
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-      - name: TEMP print data
-        if: github.event_name == 'workflow_dispatch'
-        run: for f in public/data/*.json; do echo "=====FILE $f"; gzip -c "$f" | base64 -w0; echo; done
       # The fetched feeds, so a run's data can be checked or committed as the
       # snapshot in public/data/.
       - uses: actions/upload-artifact@v4

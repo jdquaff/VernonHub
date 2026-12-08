@@ -83,8 +83,8 @@ export default function TownHallPage() {
         </div>
         <Meetings />
         <p className="muted small pad-sm">
-          From the Town &amp; Community Calendar and the Board of Education calendar. Tap a meeting for its location and, where posted, how
-          to join remotely.
+          From the Town of Vernon’s calendar. Tap a meeting for its location and, where posted, its agenda. Board of Education dates are on
+          the Board’s meeting calendar below.
         </p>
       </section>
 
@@ -115,7 +115,7 @@ export default function TownHallPage() {
       </section>
 
       <p className="muted small center pad">
-        Town Hall is at 55 Main Street. Phone numbers for every office are in <Link to="/contacts#town">Contacts</Link>.
+        Town Hall is at 14 Park Place in Rockville. Phone numbers for every office are in <Link to="/contacts#town">Contacts</Link>.
       </p>
     </div>
   );
