@@ -7,10 +7,10 @@ export const TOWN = {
   // The villages a resident can pick in Villages mode (About page). The app's
   // own wording then uses the village's name instead of the town's.
   villages: ['Rockville', 'Talcottville', 'Dobsonville'],
-  // Town Hall, 14 Park Place, Rockville (used for weather and distances).
-  // Approximate; check against a map before launch.
-  lat: 41.8665,
-  lon: -72.4495,
+  // Town Hall, 14 Park Place, Rockville (used for weather and distances;
+  // OpenStreetMap, December 2026).
+  lat: 41.86765,
+  lon: -72.44866,
   timeZone: 'America/New_York',
   // National Weather Service grid for the coordinates above (office BOX = Boston/Norton).
   nwsGrid: 'BOX/29,71',

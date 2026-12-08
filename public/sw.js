@@ -2,7 +2,7 @@
 // - Page navigations: network first, fall back to the cached app shell.
 // - Calendar and program data: network first, fall back to the last copy.
 // - Built assets (hashed file names) and icons: cache first.
-const CACHE = 'ellingtonhub-v2';
+const CACHE = 'vernonhub-v1';
 const SCOPE = self.registration.scope;
 const SHELL = SCOPE; // index.html served at the scope root
 

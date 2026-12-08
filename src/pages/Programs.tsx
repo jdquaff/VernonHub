@@ -77,13 +77,12 @@ export function ProgramsView({ filter, onFilter }: { filter: ProgramFilterId; on
 
       <section className="card pad sources">
         <h2>About these programs</h2>
-        <p className="small">If Ellington Public Schools are closed, all Recreation programs are cancelled.</p>
         <p className="small">
           Sign-up and payment happen on the{' '}
           <a href={feed.link} target="_blank" rel="noreferrer">
-            Recreation Department’s registration site
+            Parks &amp; Recreation registration site
           </a>
-          . Questions: Parks &amp; Recreation, <a href="tel:+18608703118">860-870-3118</a>.
+          . Questions: Parks &amp; Recreation, <a href="tel:+18608703520">860-870-3520</a>.
         </p>
         <p className="muted small">
           Updated {new Date(feed.generatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. Spots fill quickly, so check the

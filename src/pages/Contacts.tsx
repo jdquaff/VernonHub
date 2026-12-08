@@ -82,8 +82,8 @@ export default function ContactsPage() {
 
       <p className="muted small center pad">
         Something out of date? Town departments are listed on{' '}
-        <a href="https://www.ellington-ct.gov/i-want-to/contact-a-department" target="_blank" rel="noreferrer">
-          ellington-ct.gov
+        <a href="https://www.vernon-ct.gov/o/tov/page/department-directory" target="_blank" rel="noreferrer">
+          vernon-ct.gov
         </a>
         .
       </p>

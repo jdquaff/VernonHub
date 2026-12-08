@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { dayKey, formatDay } from './dates';
 
-/** A post from the Town's "Alerts, News and Events" board (scripts/fetch-news.mjs). */
+/** A post from the Town website's News section (scripts/fetch-news.mjs). */
 export type NewsItem = {
   id: string;
   title: string;
   /** ISO instant */
   published: string;
-  /** The post on ellington-ct.gov */
+  /** The post on vernon-ct.gov */
   url: string;
   image?: string;
   /** Plain text, about 200 characters */

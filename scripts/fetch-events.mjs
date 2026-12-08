@@ -14,6 +14,7 @@ import { SOURCES } from './event-sources.mjs';
 import { cleanText, get, TZ, UA } from './fetch-util.mjs';
 import { updateNews } from './fetch-news.mjs';
 import { linkAgendas } from './agenda-links.mjs';
+import { loadMyRec } from './myrec.mjs';
 
 const DAYS_BACK = 1;
 const DAYS_AHEAD = 120;
@@ -38,6 +39,7 @@ async function fromIcs(src) {
   return parseIcs(text, TZ)
     .filter((e) => e.DTSTART && e.SUMMARY)
     .filter((e) => !(src.excludeCategories ?? []).includes(e.CATEGORIES))
+    .filter((e) => !(src.excludeTitles ?? []).some((re) => re.test(e.SUMMARY)))
     .map((e) => {
       const allDay = e.DTSTART.allDay;
       return {
@@ -61,27 +63,6 @@ function inclusiveEnd(start, endExclusive) {
   d.setUTCDate(d.getUTCDate() - 1);
   const last = d.toISOString().slice(0, 10);
   return last < start ? start : last;
-}
-
-async function fromSchoolsApi(src) {
-  const url = new URL(`https://www.ellingtonpublicschools.org/api/calendars/${src.calendarId}/events`);
-  url.searchParams.set('start_date', ymd(windowStart));
-  url.searchParams.set('end_date', ymd(windowEnd));
-  const body = await (await get(url, 'application/json')).json();
-  if (!body.success) throw new Error(body.error || 'API returned success=false');
-  return body.data.events
-    .filter((e) => !src.onlyCalendarNames || src.onlyCalendarNames.includes(e.calendar_name))
-    .map((e) => ({
-      id: `${src.id}:${e.id}:${e.start_date}`,
-      title: e.title.trim(),
-      start: e.all_day ? e.start_date : new Date(e.start_datetime).toISOString(),
-      end: e.all_day ? e.end_date : e.end_datetime ? new Date(e.end_datetime).toISOString() : null,
-      allDay: Boolean(e.all_day),
-      location: (e.address || '').trim(),
-      description: cleanText(e.description),
-      url: e.link ? new URL(e.link, 'https://www.ellingtonpublicschools.org').toString() : src.link,
-      tags: [],
-    }));
 }
 
 // ---- Parks & Recreation (ActiveNet) ----------------------------------------
@@ -253,7 +234,14 @@ async function fromActiveNet(src) {
   return events;
 }
 
-const loaders = { ics: fromIcs, 'schools-api': fromSchoolsApi, activenet: fromActiveNet };
+// ---- Parks & Recreation (MyRec) ---------------------------------------------
+async function fromMyRec(src) {
+  const { programs, events } = await loadMyRec(src, { today: ymd(now), atLocal });
+  programsOut = { generatedAt: now.toISOString(), link: src.link, programs };
+  return events;
+}
+
+const loaders = { ics: fromIcs, activenet: fromActiveNet, myrec: fromMyRec };
 
 // Calendars announce changes in the title ("… Meeting - CANCELED",
 // "… CHANGED: This event has been changed."). Move that into status and tags

@@ -72,9 +72,9 @@ export default function AboutPage() {
           <li>Events: the calendars listed on the <Link to="/calendar">Calendar</Link> page, refreshed several times a day.</li>
           <li>Town news: the Town of Vernon website.</li>
           <li>Weather and alerts: the National Weather Service.</li>
-          <li>Trails: the Northern Connecticut Land Trust, exploreCT and OpenStreetMap.</li>
-          <li>History: the Vernon Historical Society and connecticuthistory.org.</li>
-          <li>Contacts: the Town, Vernon Public Schools and Rockville Public Library websites.</li>
+          <li>Trails and parks: the Town of Vernon website and OpenStreetMap.</li>
+          <li>History: the Town of Vernon website (including the Vernon Historical Society’s National Register nomination for Talcottville) and Wikipedia.</li>
+          <li>Contacts: the Town’s department directory and the Vernon Public Schools, Parks &amp; Recreation and Rockville Public Library websites.</li>
         </ul>
         {feed && (
           <p className="muted small">

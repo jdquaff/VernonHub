@@ -1,58 +1,55 @@
-// Links into the Town of Ellington website (ellington-ct.gov), checked against
-// the site's published page addresses in December 2026.
-const T = 'https://www.ellington-ct.gov';
+// Links into the Town of Vernon website (vernon-ct.gov), taken from the site's
+// own sitemap in December 2026.
+const T = 'https://www.vernon-ct.gov';
+const VPS = 'https://www.vernonpublicschools.org';
 
 export type LinkItem = { title: string; href: string; detail?: string; icon?: string };
 
 export const ONLINE_SERVICES: LinkItem[] = [
-  { title: 'Pay taxes & sewer bills', detail: 'Real estate, motor vehicle, personal property', href: `${T}/departments-and-services/tax-revenue-collector/online-tax-payments`, icon: 'landmark' },
-  { title: 'Land records', detail: 'Town Clerk', href: `${T}/departments-and-services/town-clerk/land-records`, icon: 'map' },
-  { title: 'Town Clerk', detail: 'Licenses, vital records, elections', href: `${T}/departments-and-services/town-clerk`, icon: 'contacts' },
-  { title: 'Building permits', detail: 'Building Department', href: `${T}/departments-and-services/building-department`, icon: 'home' },
+  { title: 'Pay taxes & sewer bills', detail: 'Collector of Revenue', href: `${T}/page/tax-and-sewer-payments`, icon: 'landmark' },
+  { title: 'Property cards, maps & building records', detail: 'GIS and property information', href: `${T}/page/property-cards-gis-information-and-building-records`, icon: 'map' },
+  { title: 'Town Clerk', detail: 'Land records, licenses, vital records, elections', href: `${T}/page/town-clerk`, icon: 'contacts' },
+  { title: 'Building permits', detail: 'Building Department', href: `${T}/page/building-department-copy`, icon: 'home' },
+  { title: 'Trash, recycling & bulky waste', href: `${T}/page/refuse-recycling`, icon: 'list' },
   // Stand-in for in-app issue reporting, which would need someone at Town Hall to receive requests.
-  { title: 'Report a problem or request a service', detail: 'Records, reports and service requests', href: `${T}/i-want-to/request-a-record-report-or-service`, icon: 'alert' },
-  { title: 'Contact a department', href: `${T}/i-want-to/contact-a-department`, icon: 'phone' },
+  { title: 'Submit a request', detail: 'Potholes, service requests and questions', href: `${T}/page/submit-a-request`, icon: 'alert' },
+  { title: 'ALERT Vernon', detail: 'Sign up for emergency alerts', href: `${T}/page/alert-vernon`, icon: 'alert' },
+  { title: 'Department directory', href: `${T}/o/tov/page/department-directory`, icon: 'phone' },
 ];
 
 /** The Town's own social media accounts. Plain links: no embeds or third-party scripts. */
 export const SOCIAL: LinkItem[] = [
-  { title: 'Facebook', detail: '@townofellington', href: 'https://www.facebook.com/townofellington/', icon: 'facebook' },
-  { title: 'Instagram', detail: '@townofellington', href: 'https://www.instagram.com/townofellington/', icon: 'instagram' },
-  { title: 'X (Twitter)', detail: '@ellington_ct', href: 'https://twitter.com/ellington_ct', icon: 'x-social' },
+  { title: 'Facebook', detail: 'Town of Vernon CT', href: 'https://www.facebook.com/TownofVernonCT', icon: 'facebook' },
+  { title: 'Instagram', detail: '@town_of_vernon', href: 'https://www.instagram.com/town_of_vernon/', icon: 'instagram' },
+  { title: 'X (Twitter)', detail: '@TownVernon', href: 'https://x.com/TownVernon', icon: 'x-social' },
+  { title: 'YouTube', detail: '@townofvernonconnecticut', href: 'https://www.youtube.com/@townofvernonconnecticut', icon: 'globe' },
 ];
 
 export const JOBS: LinkItem[] = [
-  { title: 'Town of Ellington jobs', detail: 'Job opportunities with the Town', href: `${T}/departments-and-services/human-resources/job-opportunities`, icon: 'landmark' },
-  { title: 'Ellington Public Schools jobs', detail: 'Job openings (AppliTrack)', href: 'https://www.applitrack.com/ellington/onlineapp/', icon: 'school' },
+  { title: 'Town of Vernon jobs', detail: 'Human Resources', href: `${T}/page/human-resources`, icon: 'landmark' },
+  { title: 'Join the Vernon Police Department', href: `${T}/page/join-the-vernon-police-department`, icon: 'landmark' },
 ];
 
-/** Every post on the Town's news board (the app shows the latest few). */
-export const TOWN_NEWS: LinkItem = { title: 'All town news', href: `${T}/our-community/news` };
+/** Every post in the Town's news section (the app shows the latest few). */
+export const TOWN_NEWS: LinkItem = { title: 'All town news', href: `${T}/news` };
 
 export const BOARDS: LinkItem[] = [
-  { title: 'Board of Education', href: `${T}/government/board-of-education` },
-  { title: 'Planning & Zoning Commission', href: `${T}/government/boards-commissions/planning-and-zoning-commission` },
-  { title: 'Zoning Board of Appeals', href: `${T}/government/boards-commissions/zoning-board-of-appeals` },
-  { title: 'Conservation Commission', href: `${T}/government/boards-commissions/assessment-appeals-ethics/conservation-commission` },
-  { title: 'Board of Assessment Appeals', href: `${T}/government/boards-commissions/board-of-assessment-appeals` },
-  { title: 'Economic Development Commission', href: `${T}/government/boards-commissions/economic-development-commission` },
-  { title: 'Human Services Commission', href: `${T}/government/boards-commissions/human-services-commission` },
-  { title: 'Library Board of Trustees', href: `${T}/government/boards-commissions/library-board-of-trustees` },
-  { title: 'Parks & Recreation Commission', href: `${T}/government/boards-commissions/parks-and-recreation-commission` },
-  { title: 'Trails Committee', href: `${T}/government/boards-commissions/trails-committee` },
-  { title: 'Town Ordinance Committee', href: `${T}/government/boards-commissions/town-ordinance-committee` },
+  { title: 'Town Council', href: `${T}/page/town-council` },
+  { title: 'Boards, commissions, agendas & minutes', href: `${T}/page/boards-commissions` },
+  { title: 'Board of Education meeting calendar', href: `${VPS}/page/board-of-education-calendar` },
 ];
 
 export const TOWN_INFO: LinkItem[] = [
-  { title: 'Town policies & reports', href: `${T}/government/town-policies-reports` },
-  { title: 'Budget: department information', href: `${T}/government/budget-process/general-government-department-information` },
-  { title: 'Directions & maps', href: `${T}/our-community/directions-and-maps` },
-  { title: 'Ellington history', href: `${T}/our-community/history` },
+  { title: 'Annual town budget', href: `${T}/page/annual-town-budget` },
+  { title: 'Town Hall hours', href: `${T}/page/town-hall-hours` },
+  { title: 'Snow storm information', href: `${T}/page/snow-storm-information` },
+  { title: 'Bids & proposals', href: `${T}/page/bids-and-rfps` },
+  { title: 'Talcottville Historic District', href: `${T}/page/talcottville-historic-district` },
 ];
 
 export const SCHOOL_LINKS: LinkItem[] = [
-  { title: 'Ellington Public Schools', detail: 'District website', href: 'https://www.ellingtonpublicschools.org/', icon: 'school' },
-  { title: 'All school calendars', href: 'https://www.ellingtonpublicschools.org/calendars', icon: 'calendar' },
-  { title: 'Food service & menus', href: 'https://www.ellingtonpublicschools.org/food-service-program-home', icon: 'list' },
-  { title: 'Board of Education', detail: 'Members, agendas and minutes', href: 'https://www.ellington-ct.gov/government/board-of-education', icon: 'landmark' },
+  { title: 'Vernon Public Schools', detail: 'District website', href: `${VPS}/`, icon: 'school' },
+  { title: 'District calendar', href: `${VPS}/page/district-calendar`, icon: 'calendar' },
+  { title: 'School hours', href: `${VPS}/page/school-hours`, icon: 'list' },
+  { title: 'Board of Education meeting calendar', href: `${VPS}/page/board-of-education-calendar`, icon: 'landmark' },
 ];
