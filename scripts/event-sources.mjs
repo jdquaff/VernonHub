@@ -18,16 +18,24 @@
 // (org 26255 = Town of Vernon, 26254 = Vernon Public Schools). The feed only
 // lists upcoming events.
 //
+// Northeast School (section 474654) publishes no events yet; it's listed so
+// its events appear once it does.
+//
 // To add a calendar, append an entry here and run `npm run fetch:events`.
 
-const APPTEGY = (org, section = '') =>
+const APPTEGY = (org, section) =>
   `https://thrillshare-cmsv2.services.thrillshare.com/api/v4/o/${org}/cms/events/generate_ical?filter_ids&section_ids=${section}`;
 
 const MEETING = /\b(meeting|hearing|commission|committee|board|council|agency|authority|referendum|trustees|wpca)\b/i;
 
-// School calendars carry some in-school schedule entries that aren't events
-// for the public: A/B day rotations and room-by-room club and lab sessions.
-const IN_SCHOOL = [/^\w+-?\s*[AB] Day\b/i, /\brm\.?\s*\d|\broom\s*\d|\bmath lab\b|\bnews crew\b|\bstudent council\b|\blego league\b|\bclub\b/i];
+// School calendars carry in-school schedule entries that aren't events for
+// the public: A/B day rotations, field trips, and room-by-room club and lab
+// sessions. PTO meetings stay, even when they name a room.
+const IN_SCHOOL = [
+  /^\w+-?\s*[AB] (advisory )?day\s*$/i,
+  /\bfield trip\b/i,
+  /^(?!.*\bPTO\b).*(\brm\.?\s*\d|\broom\s*\d|\bmath lab\b|\bnews crew\b|\bstudent council\b|\blego league\b|\bclub\b)/i,
+];
 
 const school = (id, name, section, slug) => ({
   id,
@@ -56,7 +64,9 @@ export const SOURCES = [
     name: 'Town of Vernon',
     group: 'town',
     type: 'ics',
-    url: APPTEGY(26255),
+    // Section 443060 is the Town's Events calendar. An empty section_ids=
+    // returns an empty calendar, so always name the section.
+    url: APPTEGY(26255, 443060),
     link: 'https://www.vernon-ct.gov/events',
     linkLabel: 'Town calendar',
     classify: [[MEETING, 'meetings']],
