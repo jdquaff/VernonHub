@@ -1,0 +1,181 @@
+# VernonHub
+
+A community app for **Vernon, Connecticut**, and its villages (Rockville,
+Talcottville and Dobsonville): today's events, weather, trails, town contacts,
+school info and a local-history game, in one place that residents can add to
+their phone's home screen.
+
+Started as a copy of [EllingtonHub](https://github.com/jdquaff/EllingtonHub).
+
+## Status: prototype
+
+The app shell is VernonHub (name, weather for Rockville, Villages mode), but
+the content still comes from EllingtonHub and has to be replaced with Vernon's
+before the demo:
+
+- `scripts/event-sources.mjs` and `scripts/fetch-news.mjs`: Vernon's feeds.
+  The Town and Vernon Public Schools sites run on Apptegy (the `schools-api`
+  loader likely works), Parks & Recreation uses MyRec (vernonct.myrec.com, needs
+  a new loader), Rockville Public Library's feed is still to be found.
+- `src/data/contacts.ts`, `links.ts`, `places.ts`, `explore.ts`: Vernon's
+  contacts, online services, parks and trails, landmarks and history.
+- `public/data/*.json`: regenerate with `npm run fetch:events`.
+- The app icon is still EllingtonHub's barn.
+- GoatCounter: `index.html` points at `vernonhub.goatcounter.com`, which has to
+  be registered before counts work.
+- The deploy workflow's 4-hourly refresh is off, and it publishes only when the
+  repository variable `PAGES_ENABLED` is `true`.
+
+It's an installable web app (PWA). It has no accounts and no server, runs on any
+static host, and works offline once it has been opened.
+
+We count visits anonymously with [GoatCounter](https://www.goatcounter.com/).
+No cookies, no accounts, nothing that identifies you. The script is loaded in
+`index.html`, and `src/lib/analytics.ts` counts each page as it opens, because
+moving between sections doesn't reload the page. Visits from `localhost` aren't
+counted.
+
+## What's in it
+
+| Section | What it does | Where the data comes from |
+|---|---|---|
+| **Home** | Weather (now, +4h, +12h, tomorrow, 5-day), NWS weather alerts, the newest town news post while it's under a week old, today's events, a daily "get outside" spot | National Weather Service API; `public/data/events.json`; `public/data/news.json`; `src/data/places.ts` |
+| **Calendar** | Week and month views; filters for Library, Schools, Meetings, Town, Parks & Rec and Kids & family; event details; "Add to my calendar" (.ics). A **Programs** tab lists Parks & Recreation programs with dates, ages, fees and registration status (open, spots left, full), with filters for kids, adults and open registration | Town & Community Calendar (ellington-ct.gov iCal feed), Hall Memorial Library (LibCal iCal feed), Ellington Recreation Department's ActiveNet catalog, Ellington Public Schools calendars, Board of Education |
+| **Explore** | "Ellington Passport": check in at landmarks using your phone's location to collect stamps. Also a daily figure from local history, a 7-question quiz and badges. Progress is saved on the device | `src/data/explore.ts` |
+| **Town Hall** | Upcoming public meetings (town boards and Board of Education), town office closures, the latest town news, online services (taxes, land records, permits, report a problem or request a service), job openings with the Town and the schools (plus recent town news posts about jobs), boards & commissions, links to the Town's Facebook, Instagram and X accounts | `src/data/links.ts` + Town and school calendars; the Town's "Alerts, News and Events" board (Atom feed) |
+| **Schools** | School events for the next two weeks, every school with call/website buttons, district links | School calendars; `src/data/contacts.ts` |
+| **Contacts** | Emergency, Town Hall, schools and community numbers, with search and one-tap call/email/map/web | `src/data/contacts.ts` |
+| **Outdoors** | Town trails, land trust preserves, state forests and Crystal Lake, with directions and trail maps. **Sort by distance** asks for your location only when tapped and works out distances on the device | `src/data/places.ts` (coordinates from OpenStreetMap) |
+| **About & settings** | Privacy notes, data sources, and **Villages mode**: pick Rockville, Talcottville or Dobsonville and the app's own wording uses that name instead of Vernon (RockvilleHub, "Today in Rockville", "Rockville Passport", the tab title, and the home-screen name if it's picked before the app is added there). Events, news, contacts, place names and official bodies such as the Town of Vernon keep their real names: the village name only appears where the code asks for it with `usePlace()` or `useBrand()` | `src/lib/brand.ts`, `src/config.ts` (`villages`), `public/manifest-<village>.webmanifest` |
+
+## Run it locally
+
+Requires Node 20 or newer.
+
+```bash
+npm install
+npm run fetch:events   # pull the latest events and programs into public/data/
+npm run dev            # http://localhost:5173
+```
+
+Other scripts: `npm run build` (type-check and production build into `dist/`),
+`npm run preview` (serve the build), `npm run typecheck`.
+
+## How the calendar works
+
+`scripts/fetch-events.mjs` reads every feed listed in
+`scripts/event-sources.mjs`. It normalizes the events and writes one file,
+`public/data/events.json`, which the app loads at runtime. Running it in a build
+step, rather than in the browser, avoids CORS problems. It also lets the script
+drop entries that aren't public programs, such as the library's room bookings
+and staff-only holds.
+
+- To **add a calendar**, append an entry to `scripts/event-sources.mjs`. It can be
+  any iCal (`.ics`) feed, such as LibCal, Google Calendar or CivicPlus, or another
+  Ellington Public Schools calendar ID. Then run `npm run fetch:events`.
+- If a feed is down, the script keeps that feed's events from the previous run.
+- The committed `events.json` is a snapshot. The deploy workflow refreshes it
+  every 4 hours.
+
+The Town's calendar mixes meetings, office closures and community events. Its
+entry in `event-sources.mjs` uses `classify` to send anything titled like a
+meeting (board, commission, committee, hearing…) to the Meetings filter, and the
+fetcher turns "CANCELED" or "CHANGED" in a title into a Cancelled or Updated
+label.
+
+The Town's feed doesn't include agenda links, so the fetcher
+(`scripts/agenda-links.mjs`) reads the board tabs on the Town's Agendas &
+Minutes page and points each meeting's "Agendas & minutes" button at its
+board's section (for example `…/agendas-and-minutes#fs-panel-3023` for the Board
+of Selectmen). Meetings are matched to boards by the words in their titles;
+meetings that don't match keep the general page. If the page can't be read, the
+board list saved in `events.json` by the previous run is used.
+
+Parks & Recreation programs come from the department's public ActiveNet
+catalog (the `activenet` source type). The fetcher writes every current program
+to `public/data/programs.json` for the Programs tab. Most schedules there are
+typed as free text, so the calendar only gets dates it can read reliably: a
+one-day program on its date, and a multi-week program's first session, marked
+"Starts". The program's full schedule is shown in its details. Programs that
+have ended, and monthly preschool tuition entries, are left out.
+
+Town news comes from the Atom feed of the Town website's "Alerts, News and
+Events" board. `scripts/fetch-news.mjs` runs as part of `npm run fetch:events`
+and writes the newest 20 posts to `public/data/news.json`. If the feed can't be
+read, the previous file is kept.
+
+Feeds worth adding next:
+
+- **Northern Connecticut Land Trust** walks (northernctlandtrust.org/events).
+
+## Deploying
+
+`.github/workflows/deploy.yml` builds the site, refreshes events and publishes
+to **GitHub Pages** on every push to `main`, every 4 hours, and on demand.
+
+1. In the repository on GitHub, go to **Settings → Pages** and set
+   **Source: GitHub Actions**.
+2. Merge to `main`. The site appears at
+   `https://<owner>.github.io/VernonHub/`.
+
+GitHub Pages on a **private** repository needs a paid GitHub plan. Any static
+host works the same way, for example Netlify or Cloudflare Pages:
+
+- Build command: `npm run fetch:events; npm run build`
+- Output directory: `dist`
+- Environment variable `BASE_PATH=/` (the default)
+- Environment variable `SITE_URL` set to the site's full address, e.g.
+  `https://ellingtonhub.org/`, so shared links get a preview image
+- Set up a scheduled rebuild (a "build hook" called on a timer) so events stay
+  current.
+
+To use a custom domain such as `ellingtonhub.org`, build with `BASE_PATH=/`.
+
+After the build, `scripts/postbuild.mjs` writes a copy of the app shell for
+every page (`calendar.html`, `town-hall.html`, …) with its own title,
+description and link-preview tags, so deep links such as `/calendar` answer
+with HTTP 200. Page titles and descriptions live in `src/routes.json`; the app
+reads the same file. `404.html` is kept for unknown paths.
+
+## Keeping the information accurate
+
+All contact numbers, trail facts and history in `src/data/` were gathered in
+December 2026 from the Town, school district, library, Historical Society, land
+trust, exploreCT and OpenStreetMap. The few numbers that came only from
+third-party directories (Resident State Trooper, Tax & Revenue Collector, Town
+Clerk) were confirmed as correct in December 2026. Re-check the list once a
+year or when the Town reorganizes departments.
+
+Set `feedbackUrl` in `src/config.ts` (a form, a `mailto:` link or an issue
+tracker) to add a "Send a correction" link to the About page.
+
+## Project layout
+
+```
+scripts/            event and news fetchers, agenda links (run at build time)
+public/data/        events.json, programs.json and news.json produced by the fetcher
+public/sw.js        service worker (offline support)
+src/config.ts       town name, coordinates, weather grid
+src/data/           contacts, places, explore game, links: edit these to update content
+src/lib/            events, weather, dates, local storage helpers
+src/components/     shared UI (header, tiles, weather card, event list, sheet)
+src/pages/          one file per section
+```
+
+## Ideas for later
+
+- Local business directory or a "shop local" rewards program (needs a small backend)
+- In-app issue reporting with map pins, photos and status updates. Someone at
+  Town Hall has to receive and close the requests, so this waits for a
+  partnership with the Town; meanwhile Town Hall links to the Town's request page
+- A searchable index of meeting agendas and minutes
+- Link each meeting straight to its agenda PDF. Each board's section on the
+  Agendas & Minutes page loads its documents from a resource collection
+  (`data-resource-collection-id` in the page) when it's opened; that request
+  needs to be identified in a browser first
+- Seasonal guide: Crystal Lake beach season, farm stands, pick-your-own
+
+---
+
+VernonHub is an independent community project. It is not affiliated with or
+endorsed by the Town of Vernon.
